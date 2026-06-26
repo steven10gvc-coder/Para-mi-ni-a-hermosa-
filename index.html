@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para mi futura novia Fernanda 🩷</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --rose:#d63a6e;--rose-light:#f06292;--rose-pale:#fce4ec;
+  --petal:#fbc4d9;--paper:#fef6e8;--paper2:#fff5f5;
+  --ink:#3b1828;--gold:#c9952a;
+  --bg1:#07030f;--bg2:#0e0520;--bg3:#0a0818;
+}
+html,body{width:100%;min-height:100vh;overflow-x:hidden;font-family:'Lora',Georgia,serif;color:var(--ink);transition:background 4s ease}
+
+/* ── CANVASES ── */
+#stars-canvas,#petals-canvas{position:fixed;inset:0;pointer-events:none}
+#stars-canvas{z-index:0}
+#petals-canvas{z-index:1}
+
+/* ── FLOATING HEARTS ── */
+#fhearts{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.fheart{position:absolute;bottom:-40px;animation:heartrise linear infinite;opacity:0;pointer-events:none}
+@keyframes heartrise{0%{transform:translateY(0) rotate(-10deg);opacity:.8}50%{transform:translateY(-50vh) rotate(10deg);opacity:.5}100%{transform:translateY(-110vh) rotate(-5deg);opacity:0}}
+
+/* ── MUSIC BTN + VISUALIZER ── */
+#music-wrap{position:fixed;top:14px;right:14px;z-index:500;display:flex;flex-direction:column;align-items:center;gap:6px}
+#music-btn{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--rose),#8b1a3f);border:2px solid rgba(255,255,255,.25);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;box-shadow:0 0 20px rgba(214,58,110,.5);transition:transform .2s,box-shadow .2s}
+#music-btn:hover{transform:scale(1.12)}
+#music-btn.playing{animation:glow-pulse 2s ease-in-out infinite}
+@keyframes glow-pulse{0%,100%{box-shadow:0 0 20px rgba(214,58,110,.5)}50%{box-shadow:0 0 40px rgba(214,58,110,1),0 0 60px rgba(214,58,110,.4)}}
+#wave-canvas{width:54px;height:22px;border-radius:6px;background:rgba(0,0,0,.3);display:none}
+#wave-canvas.active{display:block}
+audio{display:none}
+
+/* ── PAGE COUNTER ── */
+#page-counter{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:500;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);border:1px solid rgba(214,58,110,.3);border-radius:999px;padding:6px 18px;font-family:'Lora',serif;font-size:.8rem;color:rgba(255,200,220,.8);letter-spacing:.08em}
+
+/* ── PHRASE TICKER ── */
+#phrase-ticker{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:490;background:rgba(0,0,0,.45);backdrop-filter:blur(10px);border:1px solid rgba(214,58,110,.25);border-radius:999px;padding:7px 22px;max-width:340px;text-align:center;font-family:'Lora',serif;font-style:italic;font-size:.78rem;color:rgba(255,200,220,.85);letter-spacing:.04em;transition:opacity .8s}
+
+/* ── INTRO MODAL (dramatic) ── */
+#modal-overlay{position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;transition:opacity 1.2s;overflow:hidden}
+#modal-overlay::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(60,0,30,.85) 0%,rgba(7,3,16,.99) 100%)}
+#modal-overlay.fade-out{opacity:0;pointer-events:none}
+
+/* dramatic floating particles in modal bg */
+.modal-particle{position:absolute;border-radius:50%;pointer-events:none;animation:mparticle linear infinite}
+@keyframes mparticle{0%{transform:translateY(100vh) scale(0);opacity:0}20%{opacity:.6}80%{opacity:.3}100%{transform:translateY(-20vh) scale(1.5);opacity:0}}
+
+#modal-card{
+  position:relative;z-index:1;
+  background:linear-gradient(145deg,#fff8f5 0%,#fce4ec 50%,#f8bbd0 100%);
+  border-radius:28px;padding:56px 48px 48px;text-align:center;width:92%;max-width:480px;
+  box-shadow:0 0 120px rgba(214,58,110,.5),0 0 60px rgba(214,58,110,.2),0 30px 80px rgba(0,0,0,.6);
+  animation:card-dramatic 1.2s cubic-bezier(.16,1.3,.4,1) both;
+}
+@keyframes card-dramatic{
+  0%{transform:translateY(120px) scale(.7) rotateX(20deg);opacity:0;filter:blur(8px)}
+  60%{filter:blur(0)}
+  100%{transform:none;opacity:1}
+}
+#modal-card::before{content:'';position:absolute;inset:0;border-radius:28px;background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 3C13 3 7 9 7 16c0 9 13 21 13 21s13-12 13-21c0-7-6-13-13-13z' fill='%23e8437a' fill-opacity='0.05'/%3E%3C/svg%3E");pointer-events:none}
+/* shimmer border */
+#modal-card::after{content:'';position:absolute;inset:-2px;border-radius:30px;background:linear-gradient(135deg,rgba(214,58,110,.6),rgba(252,228,236,.1),rgba(214,58,110,.6));z-index:-1;animation:border-spin 4s linear infinite}
+@keyframes border-spin{to{filter:hue-rotate(360deg)}}
+
+.modal-big-heart{font-size:3.5rem;display:block;animation:heartbeat 1.6s ease-in-out infinite;margin-bottom:10px;filter:drop-shadow(0 0 12px rgba(214,58,110,.6))}
+#modal-fernanda-name{font-family:'Dancing Script',cursive;font-size:clamp(2.4rem,7vw,3.6rem);background:linear-gradient(135deg,#d63a6e,#f06292,#d63a6e,#8b1a3f);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:name-shine 3s ease-in-out infinite,name-in 1.2s cubic-bezier(.22,1,.36,1) .4s both;line-height:1.1;margin-bottom:6px}
+@keyframes name-shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes name-in{from{opacity:0;letter-spacing:.5em;transform:scale(.8)}to{opacity:1;letter-spacing:normal;transform:none}}
+.modal-sub{font-family:'Lora',serif;font-style:italic;font-size:1rem;color:#8a4060;margin-bottom:6px;line-height:1.6;animation:fade-up .8s ease .8s both}
+@keyframes fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.modal-divider{margin:16px auto;width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--rose),transparent);animation:fade-up .8s ease 1s both}
+.btn-start{background:linear-gradient(135deg,var(--rose) 0%,#8b1a3f 100%);color:#fff;border:none;border-radius:999px;padding:16px 56px;font-family:'Playfair Display',serif;font-size:1rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 24px rgba(214,58,110,.5);transition:transform .2s,box-shadow .2s;margin-top:20px;animation:fade-up .8s ease 1.2s both;position:relative;overflow:hidden}
+.btn-start::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);border-radius:999px}
+.btn-start:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 12px 36px rgba(214,58,110,.7)}
+
+/* ── SCENE ── */
+#scene{position:relative;z-index:10;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px 12px 80px}
+
+/* ── BOOK OUTER ── */
+#book-outer{position:relative;width:100%;max-width:840px;filter:drop-shadow(0 30px 60px rgba(0,0,0,.85)) drop-shadow(0 0 40px rgba(214,58,110,.12))}
+#book-outer::before,#book-outer::after{content:'';position:absolute;border-radius:4px 18px 18px 4px;background:#f5e8d0;top:4px;left:6px;right:-4px;bottom:-4px;z-index:-1;opacity:.7}
+#book-outer::after{top:8px;left:10px;right:-8px;bottom:-8px;opacity:.4}
+
+/* ── BOOK ── */
+#book{position:relative;width:100%;border-radius:4px 18px 18px 4px;overflow:visible;background:var(--paper);min-height:600px;display:flex}
+
+/* ── SPINE ── */
+#hardcover-spine{width:48px;min-width:48px;background:linear-gradient(90deg,#3d0a20 0%,#7a1040 20%,#b02258 40%,#c9356a 50%,#b02258 60%,#7a1040 80%,#3d0a20 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 0;box-shadow:3px 0 16px rgba(0,0,0,.5),inset -2px 0 8px rgba(0,0,0,.3);z-index:10;flex-shrink:0;position:relative}
+#hardcover-spine::before{content:'';position:absolute;top:0;bottom:0;left:3px;width:4px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.15),rgba(255,255,255,.08))}
+.ring{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#b8892a 0%,#f0c96a 40%,#d4a547 70%,#8a6020 100%);box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 1px 3px rgba(255,255,255,.4);flex-shrink:0;position:relative}
+.ring::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:#1a020a;box-shadow:inset 0 2px 4px rgba(0,0,0,.9)}
+
+/* ── PAGES AREA ── */
+#pages-area{flex:1;position:relative;overflow:hidden;min-height:600px}
+
+/* ── PAGE FLIP ── */
+.p-single,.p-spread{position:absolute;inset:0;display:none;transform-origin:left center}
+.p-single.active{display:flex;flex-direction:column;animation:flip-in .5s cubic-bezier(.4,0,.2,1) both}
+.p-spread.active{display:grid;grid-template-columns:1fr 1px 1fr;animation:flip-in .5s cubic-bezier(.4,0,.2,1) both}
+.p-single.flip-left,.p-spread.flip-left{animation:flip-out-left .35s cubic-bezier(.4,0,.2,1) both}
+.p-single.flip-right,.p-spread.flip-right{animation:flip-out-right .35s cubic-bezier(.4,0,.2,1) both}
+@keyframes flip-in{0%{opacity:0;transform:perspective(1200px) rotateY(-18deg) translateX(30px)}100%{opacity:1;transform:none}}
+@keyframes flip-out-left{0%{opacity:1;transform:none}100%{opacity:0;transform:perspective(1200px) rotateY(-18deg) translateX(-20px)}}
+@keyframes flip-out-right{0%{opacity:1;transform:none}100%{opacity:0;transform:perspective(1200px) rotateY(18deg) translateX(20px)}}
+
+/* ── PAGE SURFACES ── */
+.pg-left,.pg-right,.pg-cover{position:relative;overflow:hidden;padding:28px 30px}
+.pg-cover{background:linear-gradient(150deg,#3d0a20 0%,#6b1238 40%,#9c1f52 70%,#7a1040 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fce4ec;min-height:100%}
+.pg-left,.pg-right{background:var(--paper2);background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(214,58,110,.1) 27px,rgba(214,58,110,.1) 28px);background-position:0 44px}
+.pg-left::before,.pg-right::before{content:'';position:absolute;top:0;bottom:0;width:2px;background:rgba(214,58,110,.22)}
+.pg-left::before{left:50px}.pg-right::before{left:50px}
+.pg-divider{background:linear-gradient(180deg,transparent 0%,rgba(139,26,63,.25) 5%,rgba(139,26,63,.45) 50%,rgba(139,26,63,.25) 95%,transparent 100%);width:1px;position:relative;z-index:5}
+.pg-divider::before{content:'';position:absolute;top:0;bottom:0;left:-3px;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.12),rgba(0,0,0,.06),rgba(255,255,255,.1),rgba(0,0,0,.06),rgba(0,0,0,.12))}
+.pg-left::after,.pg-right::after{content:'';position:absolute;bottom:0;right:0;width:28px;height:28px;background:radial-gradient(circle at bottom right,#cdb0bb 0%,#c0a0b0 50%,transparent 70%);pointer-events:none;border-radius:20px 0 0 0}
+.page-number{position:absolute;bottom:14px;font-family:'Lora',serif;font-size:.7rem;color:rgba(139,26,63,.4);letter-spacing:.1em}
+.page-number.left{left:60px}.page-number.right{right:22px}
+
+/* ── STAMPS ── */
+.stamp{position:absolute;pointer-events:none;user-select:none;font-size:.68rem;font-family:'Playfair Display',serif;letter-spacing:.06em;text-transform:uppercase;color:rgba(139,26,63,.55);border:2px solid rgba(139,26,63,.3);border-radius:4px;padding:4px 8px;transform:rotate(-8deg);line-height:1.3;text-align:center}
+.stamp.green{color:rgba(26,100,60,.55);border-color:rgba(26,100,60,.3)}
+
+/* ── TYPOGRAPHY ── */
+.cover-title{font-family:'Dancing Script',cursive;font-size:clamp(1.9rem,5vw,3rem);color:#fce4ec;text-shadow:0 0 30px rgba(214,58,110,.6),0 2px 8px rgba(0,0,0,.6);line-height:1.2;margin-bottom:16px}
+#cover-name{font-family:'Dancing Script',cursive;font-size:clamp(1.5rem,4vw,2.2rem);display:inline-block;background:linear-gradient(90deg,#fce4ec,#f8bbd0,#fce4ec,#ffcce0,#fce4ec);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 4s linear infinite}
+@keyframes shimmer{to{background-position:200% center}}
+.cover-sub{font-family:'Lora',serif;font-style:italic;font-size:clamp(.88rem,2vw,1rem);color:rgba(252,228,236,.7);line-height:1.65;margin-bottom:18px}
+.cover-orn{font-size:1.1rem;color:rgba(252,228,236,.35);letter-spacing:.5em;margin:12px 0}
+.cover-heart{font-size:2.5rem;animation:heartbeat 2.2s ease-in-out infinite;display:block;margin-bottom:12px}
+.page-chapter{font-family:'Dancing Script',cursive;font-size:clamp(1.3rem,3.5vw,1.9rem);color:var(--rose);line-height:1.25;margin-bottom:14px;text-align:center;padding-left:12px}
+.page-text{font-family:'Lora',serif;font-size:clamp(.88rem,2vw,1rem);line-height:1.9;color:#3b1828;padding-left:14px;text-align:center}
+.page-text p{margin-bottom:10px}
+
+/* ── PROMISE LIST ── */
+.promise-list{list-style:none;padding:0 10px;margin-top:10px}
+.promise-item{
+  display:flex;align-items:flex-start;gap:10px;
+  font-family:'Lora',serif;font-size:clamp(.82rem,1.8vw,.95rem);
+  color:#3b1828;line-height:1.7;padding:8px 0;
+  border-bottom:1px dashed rgba(214,58,110,.15);
+  opacity:0;transform:translateX(-16px);
+  transition:opacity .5s,transform .5s;
+}
+.promise-item.visible{opacity:1;transform:none}
+.promise-item:last-child{border-bottom:none}
+.promise-check{font-size:1.1rem;flex-shrink:0;margin-top:2px;animation:heartbeat 2s ease-in-out infinite}
+
+/* ── PHOTO FRAMES ── */
+.photo-frame{border-radius:10px;overflow:hidden;display:block;margin:14px auto 0;max-width:90%;box-shadow:0 4px 16px rgba(0,0,0,.25),0 0 0 3px rgba(255,255,255,.85),0 0 0 5px rgba(214,58,110,.2)}
+.photo-frame img{width:100%;display:block}
+
+/* ── STICKERS & WASHI ── */
+.sticker{position:absolute;font-size:1.5rem;pointer-events:none;user-select:none;animation:sticker-bounce 3s ease-in-out infinite}
+@keyframes sticker-bounce{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+.washi-tape{position:absolute;height:22px;opacity:.82;border-radius:2px}
+.washi-pink{background:repeating-linear-gradient(45deg,rgba(248,187,208,.65) 0px,rgba(248,187,208,.65) 6px,rgba(255,255,255,.55) 6px,rgba(255,255,255,.55) 12px)}
+.washi-blue{background:repeating-linear-gradient(45deg,rgba(187,208,248,.6) 0px,rgba(187,208,248,.6) 6px,rgba(255,255,255,.5) 6px,rgba(255,255,255,.5) 12px)}
+.washi-green{background:repeating-linear-gradient(45deg,rgba(187,240,208,.6) 0px,rgba(187,240,208,.6) 6px,rgba(255,255,255,.5) 6px,rgba(255,255,255,.5) 12px)}
+.washi-gold{background:repeating-linear-gradient(45deg,rgba(240,210,140,.6) 0px,rgba(240,210,140,.6) 6px,rgba(255,255,255,.5) 6px,rgba(255,255,255,.5) 12px)}
+
+/* ── NAV BAR ── */
+#nav-bar{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;margin-top:20px;max-width:840px;width:100%;padding:0 4px;gap:12px}
+.btn-nav{background:linear-gradient(135deg,var(--rose) 0%,#8b1a3f 100%);color:#fff;border:none;border-radius:999px;padding:12px 28px;font-family:'Playfair Display',serif;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 16px rgba(214,58,110,.35);transition:transform .2s,box-shadow .2s,opacity .3s;white-space:nowrap}
+.btn-nav:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(214,58,110,.6)}
+.btn-nav.ghost{opacity:0;pointer-events:none}
+.btn-add{background:linear-gradient(135deg,#5b1080 0%,#8e24aa 100%);color:#fff;border:none;border-radius:999px;padding:12px 22px;font-family:'Playfair Display',serif;font-size:.82rem;letter-spacing:.08em;cursor:pointer;box-shadow:0 4px 16px rgba(91,16,128,.45);transition:transform .2s,box-shadow .2s;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.btn-add:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(91,16,128,.65)}
+
+/* ── ADD PAGE MODAL ── */
+#add-modal{position:fixed;inset:0;z-index:700;background:rgba(7,3,16,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+#add-modal.open{opacity:1;pointer-events:all}
+#add-modal-card{background:linear-gradient(145deg,#fff8f5,#fce4ec);border-radius:22px;padding:36px 32px;width:92%;max-width:520px;box-shadow:0 0 60px rgba(214,58,110,.3),0 20px 50px rgba(0,0,0,.5);animation:modal-in .5s cubic-bezier(.22,1,.36,1) both;max-height:90vh;overflow-y:auto}
+@keyframes modal-in{from{transform:translateY(60px) scale(.92);opacity:0}to{transform:none;opacity:1}}
+#add-modal-card h2{font-family:'Dancing Script',cursive;font-size:1.9rem;color:var(--rose);margin-bottom:20px;text-align:center}
+.field-row{margin-bottom:16px}
+.field-row label{display:block;font-family:'Playfair Display',serif;font-size:.8rem;color:#8b1a3f;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.field-row input,.field-row textarea{width:100%;padding:10px 14px;border:1.5px solid rgba(214,58,110,.3);border-radius:10px;background:#fff8fa;font-family:'Lora',serif;font-size:.95rem;color:var(--ink);outline:none;resize:vertical;transition:border-color .2s}
+.field-row input:focus,.field-row textarea:focus{border-color:var(--rose)}
+.field-row textarea{min-height:90px}
+.modal-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}
+.btn-cancel{background:transparent;border:1.5px solid rgba(214,58,110,.4);color:var(--rose);border-radius:999px;padding:10px 24px;cursor:pointer;font-family:'Playfair Display',serif;font-size:.85rem;transition:.2s}
+.btn-cancel:hover{background:rgba(214,58,110,.08)}
+.btn-save{background:linear-gradient(135deg,var(--rose),#8b1a3f);color:#fff;border:none;border-radius:999px;padding:10px 28px;cursor:pointer;font-family:'Playfair Display',serif;font-size:.85rem;box-shadow:0 4px 14px rgba(214,58,110,.4);transition:.2s}
+.btn-save:hover{transform:translateY(-1px)}
+.img-preview-wrap{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.img-preview{width:72px;height:72px;border-radius:8px;object-fit:cover;border:2px solid rgba(214,58,110,.3)}
+.img-upload-btn{width:72px;height:72px;border:2px dashed rgba(214,58,110,.4);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;cursor:pointer;color:rgba(214,58,110,.6);background:rgba(252,228,236,.3);transition:.2s}
+.img-upload-btn:hover{background:rgba(252,228,236,.6);border-color:var(--rose)}
+#img-file-input{display:none}
+
+/* ── NOTES MODAL ── */
+#notes-btn{position:fixed;bottom:60px;right:18px;z-index:490;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#c9952a,#f0c96a);border:2px solid rgba(255,255,255,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 16px rgba(201,149,42,.5);transition:transform .2s}
+#notes-btn:hover{transform:scale(1.12)}
+#notes-modal{position:fixed;inset:0;z-index:700;background:rgba(7,3,16,.85);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+#notes-modal.open{opacity:1;pointer-events:all}
+#notes-card{background:linear-gradient(145deg,#fffde7,#fff9c4,#fffde7);border-radius:22px;padding:36px 32px;width:92%;max-width:480px;box-shadow:0 0 60px rgba(201,149,42,.3),0 20px 50px rgba(0,0,0,.5);animation:modal-in .5s cubic-bezier(.22,1,.36,1) both}
+#notes-card h2{font-family:'Dancing Script',cursive;font-size:1.9rem;color:#8a6020;margin-bottom:16px;text-align:center}
+#notes-list{max-height:220px;overflow-y:auto;margin-bottom:16px}
+.note-item{background:rgba(255,255,255,.7);border-radius:10px;padding:10px 14px;margin-bottom:8px;border-left:3px solid var(--gold);font-family:'Lora',serif;font-size:.9rem;color:#5a3a10;line-height:1.6;position:relative}
+.note-date{font-size:.7rem;color:#9a7030;display:block;margin-bottom:4px;font-style:italic}
+.note-delete{position:absolute;top:8px;right:10px;background:none;border:none;cursor:pointer;font-size:1rem;opacity:.4;transition:opacity .2s}
+.note-delete:hover{opacity:.9}
+#note-input{width:100%;padding:10px 14px;border:1.5px solid rgba(201,149,42,.4);border-radius:10px;background:#fffef5;font-family:'Lora',serif;font-size:.95rem;color:#3a2010;outline:none;resize:none;min-height:80px;transition:border-color .2s}
+#note-input:focus{border-color:var(--gold)}
+.btn-note-save{background:linear-gradient(135deg,#c9952a,#8a6020);color:#fff;border:none;border-radius:999px;padding:10px 28px;cursor:pointer;font-family:'Playfair Display',serif;font-size:.85rem;box-shadow:0 4px 14px rgba(201,149,42,.4);transition:.2s;margin-top:10px}
+.note-empty{text-align:center;color:#b89050;font-style:italic;font-size:.9rem;padding:16px 0}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%) translateY(30px);z-index:600;background:linear-gradient(135deg,var(--rose),#8b1a3f);color:#fff;padding:10px 26px;border-radius:999px;font-family:'Lora',serif;font-size:.9rem;box-shadow:0 4px 20px rgba(214,58,110,.4);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:600px){
+  .p-spread.active{grid-template-columns:1fr;grid-template-rows:auto 1px auto}
+  .pg-divider{grid-row:2;height:1px;width:auto;background:linear-gradient(90deg,transparent,rgba(139,26,63,.3),transparent)}
+  #hardcover-spine{width:28px;min-width:28px}
+  .ring{width:16px;height:16px}.ring::after{width:7px;height:7px}
+}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<canvas id="petals-canvas"></canvas>
+<div id="fhearts"></div>
+<audio id="bg-audio" loop>
+  <source src="https://www.dropbox.com/scl/fi/zboc2qyrwdgnvinxdwry8/I-Love-You-So-The-Walters-Sub.-Espa-ol.mp3?rlkey=05qvbrrwamgole8qkh70tuuuq&st=hdu1g2h7&dl=1" type="audio/mpeg">
+</audio>
+
+<div id="music-wrap">
+  <button id="music-btn" title="Música">🎵</button>
+  <canvas id="wave-canvas" width="54" height="22"></canvas>
+</div>
+<button id="notes-btn" title="Notas 📝">📝</button>
+<div id="page-counter"></div>
+<div id="phrase-ticker"></div>
+
+<!-- INTRO MODAL -->
+<div id="modal-overlay">
+  <div class="modal-particle" style="width:6px;height:6px;background:rgba(214,58,110,.4);left:20%;animation-duration:8s;animation-delay:0s"></div>
+  <div class="modal-particle" style="width:4px;height:4px;background:rgba(252,228,236,.3);left:70%;animation-duration:11s;animation-delay:2s"></div>
+  <div class="modal-particle" style="width:8px;height:8px;background:rgba(214,58,110,.25);left:45%;animation-duration:9s;animation-delay:1s"></div>
+  <div class="modal-particle" style="width:5px;height:5px;background:rgba(255,200,220,.35);left:85%;animation-duration:13s;animation-delay:3s"></div>
+  <div class="modal-particle" style="width:3px;height:3px;background:rgba(252,228,236,.4);left:10%;animation-duration:10s;animation-delay:4s"></div>
+  <div id="modal-card">
+    <span class="modal-big-heart">💗</span>
+    <div id="modal-fernanda-name">Fernanda 🩷</div>
+    <div class="modal-divider"></div>
+    <p class="modal-sub">Nuestro libro mi niña ✨<br>Presiona para comenzar mi princesa</p>
+    <button class="btn-start" id="start-btn">✨ Abrir el libro ✨</button>
+  </div>
+</div>
+
+<!-- ADD PAGE MODAL -->
+<div id="add-modal">
+  <div id="add-modal-card">
+    <h2>✍️ Nueva Hoja</h2>
+    <div class="field-row"><label>Título</label><input type="text" id="new-title" placeholder="Escribe un título bonito…" maxlength="80"></div>
+    <div class="field-row"><label>Mensaje 🩷</label><textarea id="new-body" placeholder="Escribe tu mensaje con todo el amor…" maxlength="700"></textarea></div>
+    <div class="field-row"><label>Foto (opcional)</label>
+      <div class="img-preview-wrap" id="img-preview-wrap"><div class="img-upload-btn" onclick="document.getElementById('img-file-input').click()">📷</div></div>
+      <input type="file" id="img-file-input" accept="image/*">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAddModal()">Cancelar</button>
+      <button class="btn-save" onclick="savePage()">Guardar hoja 💾</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTES MODAL -->
+<div id="notes-modal">
+  <div id="notes-card">
+    <h2>📝 Nuestras Notas</h2>
+    <div id="notes-list"></div>
+    <textarea id="note-input" placeholder="Escribe una nota especial… 🩷"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+      <button class="btn-cancel" onclick="closeNotesModal()">Cerrar</button>
+      <button class="btn-note-save" onclick="saveNote()">Guardar 🌸</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- SCENE -->
+<div id="scene">
+ <div style="display:flex;flex-direction:column;align-items:center;width:100%;max-width:900px">
+  <div id="book-outer"><div id="book">
+    <div id="hardcover-spine"></div>
+    <div id="pages-area">
+
+      <!-- PAGE 0: COVER -->
+      <div class="p-single active" id="page-0">
+        <div class="pg-cover" style="min-height:600px">
+          <span class="sticker" style="top:14px;left:18px;font-size:2rem;animation-delay:.3s">🌸</span>
+          <span class="sticker" style="top:20px;right:22px;font-size:1.5rem;animation-delay:.8s">✨</span>
+          <span class="sticker" style="bottom:28px;left:28px;font-size:1.8rem;animation-delay:1.2s">🌺</span>
+          <span class="sticker" style="bottom:48px;right:20px;font-size:1.4rem;animation-delay:.5s">💫</span>
+          <div class="washi-tape washi-pink" style="top:58px;left:-10px;width:130px;transform:rotate(-5deg)"></div>
+          <div class="cover-orn">— ✦ —</div>
+          <span class="cover-heart">💗</span>
+          <div class="cover-title">Cuando nos encontremos<br>mi niña 🩷</div>
+          <div class="cover-orn">· · ·</div>
+          <div class="cover-sub">💚 Te prometo que el día en que nos podamos encontrar te voy a abrazar y nunca voy a dejar que te vuelvas a sentir sola porque te amo de verdad mi niña. Conmigo no vas a sufrir o ser criticada nunca pues de verdad me importas y me haces sentir seguro. Podremos tener una vida juntos solo tu y yo 🩷</div>
+          <div class="cover-orn" style="margin-top:18px">— Para mi futura novia <span id="cover-name">Fernanda</span> —</div>
+        </div>
+      </div>
+
+      <!-- PAGE 1: Seré mejor -->
+      <div class="p-spread" id="page-1">
+        <div class="pg-left">
+          <div class="washi-tape washi-pink" style="top:10px;left:-5px;width:120px;transform:rotate(2deg)"></div>
+          <div class="stamp" style="top:12px;right:18px">con amor 🩷</div>
+          <span class="sticker" style="bottom:40px;left:12px;font-size:1.2rem;animation-delay:1s">💚</span>
+          <div class="page-chapter">Seré mejor<br>por ti mi niña 💚</div>
+          <div class="page-text">
+            <p>Con cada momento que puedo pasar contigo, en la forma en la que me tratas y la manera en la que me haces sentir, me doy cuenta que cada día te amo mas y quiero pasar mi vida a tu lado.</p>
+            <p>Se que no soy el mejor chico pero por ti voy a tratar de serlo porq tu me mostraste que me quieres por como soy 💙</p>
+          </div>
+          <div class="page-number left">Pág. 2</div>
+        </div>
+        <div class="pg-divider"></div>
+        <div class="pg-right" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <span class="sticker" style="top:10px;right:16px;font-size:1.6rem">💛</span>
+          <span class="sticker" style="bottom:50px;left:14px;font-size:1.1rem;animation-delay:.7s">🌺</span>
+          <div class="washi-tape washi-blue" style="bottom:80px;right:-5px;width:100px;transform:rotate(-3deg)"></div>
+          <div class="photo-frame" style="max-width:240px">
+            <img src="https://www.dropbox.com/scl/fi/rswg1mbo9wmj4m4cu1ifh/Captura-de-pantalla-2026-06-25-120137.png?rlkey=c27o09uy3wzn74va02236kbv8&st=splovn9a&dl=1" alt="foto" onerror="this.closest('.photo-frame').style.display='none'">
+          </div>
+          <div class="page-number right">Pág. 3</div>
+        </div>
+      </div>
+
+      <!-- PAGE 2: Promesas -->
+      <div class="p-spread" id="page-2">
+        <div class="pg-left" style="overflow-y:auto">
+          <div class="washi-tape washi-gold" style="top:10px;left:-5px;width:110px;transform:rotate(-1deg)"></div>
+          <div class="stamp green" style="top:14px;right:16px">promesas 💚</div>
+          <span class="sticker" style="bottom:40px;right:12px;font-size:1.1rem;animation-delay:.6s">🌸</span>
+          <div class="page-chapter" style="margin-top:8px">Mis promesas<br>para ti 💝</div>
+          <ul class="promise-list" id="promise-list">
+            <li class="promise-item"><span class="promise-check">🩷</span><span>Nunca voy a dejarte sentir sola, siempre estaré aquí para ti.</span></li>
+            <li class="promise-item"><span class="promise-check">💚</span><span>Te voy a abrazar tan fuerte el día que nos veamos que no lo olvidarás.</span></li>
+            <li class="promise-item"><span class="promise-check">💙</span><span>Seré mejor cada día por ti, porque te lo mereces.</span></li>
+            <li class="promise-item"><span class="promise-check">🩷</span><span>Nunca te cambiaría por nadie en este mundo.</span></li>
+            <li class="promise-item"><span class="promise-check">💚</span><span>Te voy a respetar, cuidar y amar por siempre.</span></li>
+            <li class="promise-item"><span class="promise-check">💛</span><span>Contigo quiero hacer todas las cosas cursis y detallistas que nunca hice.</span></li>
+          </ul>
+          <div class="page-number left">Pág. 4</div>
+        </div>
+        <div class="pg-divider"></div>
+        <div class="pg-right" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <span class="sticker" style="top:10px;left:14px">🌸</span>
+          <span class="sticker" style="bottom:60px;right:12px;font-size:1.3rem;animation-delay:.4s">💕</span>
+          <div class="washi-tape washi-green" style="top:30px;right:-5px;width:90px;transform:rotate(4deg)"></div>
+          <div class="photo-frame" style="max-width:240px">
+            <img src="https://www.dropbox.com/scl/fi/6z6ub5lcu89xth6c336r1/Captura-de-pantalla-2026-05-26-094118.png?rlkey=1l60ikf99gh62cigjmtm9v0ab&st=wfwro0ay&dl=1" alt="foto" onerror="this.closest('.photo-frame').style.display='none'">
+          </div>
+          <div class="page-number right">Pág. 5</div>
+        </div>
+      </div>
+
+      <!-- PAGE 3: Solo te amo -->
+      <div class="p-spread" id="page-3">
+        <div class="pg-left" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <span class="sticker" style="top:10px;left:14px">🌸</span>
+          <div class="washi-tape washi-pink" style="bottom:60px;left:-5px;width:90px;transform:rotate(3deg)"></div>
+          <div class="stamp" style="top:14px;right:14px;transform:rotate(6deg)">para siempre 🩷</div>
+          <div class="photo-frame" style="max-width:240px">
+            <img src="https://www.dropbox.com/scl/fi/fvib714mgeshe1azotqi6/Captura-de-pantalla-2026-06-25-120721.png?rlkey=thwlqixnncapi7vee3jukpkbg&st=iq1qq946&dl=1" alt="foto" onerror="this.closest('.photo-frame').style.display='none'">
+          </div>
+          <div class="page-number left">Pág. 6</div>
+        </div>
+        <div class="pg-divider"></div>
+        <div class="pg-right">
+          <span class="sticker" style="top:12px;right:14px;font-size:1.6rem">💝</span>
+          <span class="sticker" style="bottom:40px;left:14px;font-size:1.1rem;animation-delay:1.4s">💛</span>
+          <div class="washi-tape washi-blue" style="top:10px;left:-5px;width:100px;transform:rotate(-2deg)"></div>
+          <div class="page-chapter">💝 Solo te amo a ti y a nadie mas mi niña hermosa 💝</div>
+          <div class="page-text">
+            <p>Tu me devolviste la confianza de que no me dejaras ni cambiaras, gracias mi niña, no suelo ser cariñoso con nadie pero contigo quiero hacer cosas cursis y detallistas porq de verdad te amo.</p>
+            <p>No pienso cambiarte por otra chica ni mucho menos serte infiel porq tu me haces sentir completo, querido y eres muy importante para mi 💙</p>
+          </div>
+          <div class="page-number right">Pág. 7</div>
+        </div>
+      </div>
+
+      <!-- PAGE 4: Te cuidaré / Dedicatoria final -->
+      <div class="p-spread" id="page-4">
+        <div class="pg-left">
+          <span class="sticker" style="top:10px;left:14px">🌸</span>
+          <span class="sticker" style="bottom:50px;right:10px;font-size:1.4rem;animation-delay:.6s">💚</span>
+          <div class="washi-tape washi-green" style="top:16px;left:-5px;width:110px;transform:rotate(-2deg)"></div>
+          <div class="page-chapter">Te cuidaré y amaré por siempre mi niña 💚</div>
+          <div class="page-text">
+            <p>Cuanto mas te conozco y paso tiempo contigo, mas reafirmo la idea que tengo de ser tu compañero para siempre.</p>
+            <p>Yo juro amarte, cuidarte y respetarte mi niña. Si antes no lo hicieron mi niña yo lo hare porq mi amor hacia ti es puro y sincero, siento que solo a ti te voy a amar así 🩷</p>
+          </div>
+          <div class="page-number left">Pág. 8</div>
+        </div>
+        <div class="pg-divider"></div>
+        <div class="pg-right" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+          <span class="sticker" style="top:14px;right:14px;font-size:1.6rem">💗</span>
+          <span class="sticker" style="bottom:50px;left:16px;font-size:1.2rem;animation-delay:1s">🌺</span>
+          <div style="font-size:3.5rem;animation:heartbeat 2s infinite;margin-bottom:18px">💗</div>
+          <div style="font-family:'Dancing Script',cursive;font-size:1.7rem;color:var(--rose);line-height:1.4;margin-bottom:12px">Para mi futura novia<br><span style="font-size:2rem">Fernanda</span></div>
+          <div style="font-family:'Lora',serif;font-style:italic;font-size:.95rem;color:#8a4060;line-height:1.6;max-width:200px">Con todo mi amor, siempre tuyo 🩷</div>
+          <div style="margin-top:24px;font-size:1.1rem;color:rgba(214,58,110,.35);letter-spacing:.4em">✦ ✦ ✦</div>
+          <div class="page-number right">Pág. 9</div>
+        </div>
+      </div>
+
+      <div id="extra-pages-container"></div>
+    </div>
+  </div></div>
+
+  <div id="nav-bar" style="margin-top:20px">
+    <button class="btn-nav ghost" id="btn-prev" onclick="navigate(-1)">← Anterior</button>
+    <button class="btn-add" onclick="openAddModal()">✍️ Agregar hoja</button>
+    <button class="btn-nav" id="btn-next" onclick="navigate(1)">Siguiente →</button>
+  </div>
+ </div>
+</div>
+
+<script>
+/* ══ STARFIELD + KITTY MOON ══ */
+(()=>{
+  const cv=document.getElementById('stars-canvas'),cx=cv.getContext('2d');
+  let W,H;
+  const resize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};
+  resize();addEventListener('resize',resize);
+  const stars=Array.from({length:150},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.2,a:Math.random()*.7+.2,tw:Math.random()*Math.PI*2,col:Math.random()<.3?[255,210,240]:[190,170,255]}));
+  const moon={x:.82,y:.13,r:62};
+
+  function drawMoon(t){
+    const mx=moon.x*W,my=moon.y*H,mr=moon.r;
+    // outer silver glows
+    [.07,.11,.15,.19].forEach((a,i)=>{
+      const gr=cx.createRadialGradient(mx,my,mr*.3,mx,my,mr*(2.3+i*.9));
+      gr.addColorStop(0,`rgba(210,225,255,${a})`);gr.addColorStop(1,'rgba(180,200,255,0)');
+      cx.beginPath();cx.arc(mx,my,mr*(2.3+i*.9),0,Math.PI*2);cx.fillStyle=gr;cx.fill();
+    });
+    // pulsing halo
+    const pulse=.88+.12*Math.sin(t*.9);
+    const halo=cx.createRadialGradient(mx,my,mr*.5,mx,my,mr*2.1*pulse);
+    halo.addColorStop(0,'rgba(230,238,255,.25)');halo.addColorStop(1,'rgba(200,215,255,0)');
+    cx.beginPath();cx.arc(mx,my,mr*2.1*pulse,0,Math.PI*2);cx.fillStyle=halo;cx.fill();
+    // body
+    const body=cx.createRadialGradient(mx-mr*.32,my-mr*.28,mr*.04,mx,my,mr);
+    body.addColorStop(0,'#f4f6ff');body.addColorStop(.3,'#dde2f0');body.addColorStop(.65,'#b8c0d8');body.addColorStop(1,'#8891b0');
+    cx.beginPath();cx.arc(mx,my,mr,0,Math.PI*2);cx.fillStyle=body;cx.fill();
+    // surface shading
+    const sh=cx.createRadialGradient(mx+mr*.35,my+mr*.25,0,mx+mr*.4,my+mr*.3,mr*.85);
+    sh.addColorStop(0,'rgba(50,55,90,.2)');sh.addColorStop(1,'rgba(50,55,90,0)');
+    cx.beginPath();cx.arc(mx,my,mr,0,Math.PI*2);cx.fillStyle=sh;cx.fill();
+    // craters
+    [[-.28,-.22,.1],[.2,.15,.07],[-.08,.28,.055],[.3,-.28,.045]].forEach(([dx,dy,cr])=>{
+      const ccx=mx+dx*mr,ccy=my+dy*mr;
+      const cg=cx.createRadialGradient(ccx,ccy,0,ccx,ccy,cr*mr);
+      cg.addColorStop(0,'rgba(70,80,120,.32)');cg.addColorStop(1,'rgba(70,80,120,0)');
+      cx.beginPath();cx.arc(ccx,ccy,cr*mr,0,Math.PI*2);cx.fillStyle=cg;cx.fill();
+    });
+    // cat ears
+    [[-1,-1],[1,-1]].forEach(([sx],idx)=>{
+      const ex=mx+sx*mr*.52,ey=my-mr*.62;
+      const tipx=mx+sx*mr*.22,tipy=my-mr*1.02;
+      const inx=mx+sx*mr*.04,iny=my-mr*.65;
+      cx.beginPath();cx.moveTo(ex,ey);cx.lineTo(tipx,tipy);cx.lineTo(inx,iny);cx.closePath();
+      cx.fillStyle='#c4cad8';cx.fill();
+      // inner pink
+      const scale=.62;
+      cx.beginPath();
+      cx.moveTo(ex+sx*mr*.05*(idx?-1:1),ey-mr*.04);
+      cx.lineTo(tipx,tipy+mr*.1);
+      cx.lineTo(inx-sx*mr*.04,iny-mr*.04);
+      cx.closePath();cx.fillStyle='rgba(255,170,190,.65)';cx.fill();
+    });
+    // eyes — closed happy arcs, blink occasionally
+    const eyeY=my-mr*.12,blink=Math.sin(t*1.05)>.96;
+    const eyeH=blink?mr*.02:mr*.17;
+    cx.strokeStyle='#4a5070';cx.lineWidth=2.8;
+    [-.28,.28].forEach(ex=>{cx.beginPath();cx.ellipse(mx+ex*mr,eyeY,mr*.14,eyeH,0,Math.PI,0);cx.stroke()});
+    // blush
+    cx.globalAlpha=.42;cx.fillStyle='rgba(255,150,175,.8)';
+    [-.38,.38].forEach(bx=>{cx.beginPath();cx.ellipse(mx+bx*mr,eyeY+mr*.14,mr*.11,mr*.075,0,0,Math.PI*2);cx.fill()});
+    cx.globalAlpha=1;
+    // nose heart
+    const nx=mx,ny=my+mr*.06;
+    cx.fillStyle='rgba(255,130,155,.9)';
+    cx.beginPath();cx.moveTo(nx,ny+mr*.055);cx.bezierCurveTo(nx-mr*.075,ny-mr*.025,nx-mr*.075,ny-mr*.095,nx,ny-mr*.025);cx.bezierCurveTo(nx+mr*.075,ny-mr*.095,nx+mr*.075,ny-mr*.025,nx,ny+mr*.055);cx.fill();
+    // mouth w
+    cx.strokeStyle='#4a5070';cx.lineWidth=1.8;
+    cx.beginPath();cx.moveTo(mx-mr*.12,ny+mr*.1);cx.quadraticCurveTo(mx-mr*.06,ny+mr*.17,nx,ny+mr*.11);cx.quadraticCurveTo(mx+mr*.06,ny+mr*.17,mx+mr*.12,ny+mr*.1);cx.stroke();
+    // whiskers
+    cx.strokeStyle='rgba(80,88,120,.5)';cx.lineWidth=1.1;
+    [[-mr*.56,-mr*.04],[-mr*.56,mr*.05],[-mr*.52,mr*.14]].forEach(([wx,wy])=>{cx.beginPath();cx.moveTo(mx-mr*.18,ny);cx.lineTo(mx+wx,ny+wy);cx.stroke()});
+    [[mr*.56,-mr*.04],[mr*.56,mr*.05],[mr*.52,mr*.14]].forEach(([wx,wy])=>{cx.beginPath();cx.moveTo(mx+mr*.18,ny);cx.lineTo(mx+wx,ny+wy);cx.stroke()});
+    // sparkles around moon
+    [[-.92,-.72],[1.12,-.52],[-.72,.82],[1.02,.62],[-.52,-1.12],[.62,-1.02]].forEach(([sx,sy],i)=>{
+      const sa=.4+.6*Math.sin(t*1.5+i),sz=1.1+Math.sin(t*1.2+i)*.9;
+      cx.beginPath();cx.arc(mx+sx*mr,my+sy*mr,sz,0,Math.PI*2);cx.fillStyle=`rgba(215,228,255,${sa*.9})`;cx.fill();
+      if(i%2===0){cx.strokeStyle=`rgba(215,228,255,${sa*.45})`;cx.lineWidth=.7;cx.beginPath();cx.moveTo(mx+sx*mr,my+sy*mr-sz*2.8);cx.lineTo(mx+sx*mr,my+sy*mr+sz*2.8);cx.stroke();cx.beginPath();cx.moveTo(mx+sx*mr-sz*2.8,my+sy*mr);cx.lineTo(mx+sx*mr+sz*2.8,my+sy*mr);cx.stroke()}
+    });
+  }
+
+  const shooters=[];
+  const spawnS=()=>shooters.push({x:Math.random()*W*1.2,y:Math.random()*H*.4,len:100+Math.random()*140,speed:10+Math.random()*8,angle:Math.PI/5+Math.random()*.25,life:1,decay:.016+Math.random()*.01});
+  setInterval(spawnS,2800);
+  let t=0;
+  const draw=()=>{
+    cx.clearRect(0,0,W,H);t+=.01;
+    drawMoon(t);
+    stars.forEach(s=>{const a=s.a*(.65+.35*Math.sin(t+s.tw));cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);cx.fillStyle=`rgba(${s.col[0]},${s.col[1]},${s.col[2]},${a})`;cx.fill()});
+    for(let i=shooters.length-1;i>=0;i--){
+      const s=shooters[i];const ex=s.x+Math.cos(s.angle)*s.len,ey=s.y+Math.sin(s.angle)*s.len;
+      const g=cx.createLinearGradient(s.x,s.y,ex,ey);
+      g.addColorStop(0,'rgba(255,180,220,0)');g.addColorStop(.35,`rgba(255,200,235,${s.life*.7})`);g.addColorStop(1,`rgba(255,255,255,${s.life})`);
+      cx.beginPath();cx.moveTo(s.x,s.y);cx.lineTo(ex,ey);cx.strokeStyle=g;cx.lineWidth=1.8;cx.stroke();
+      s.x+=Math.cos(s.angle)*s.speed;s.y+=Math.sin(s.angle)*s.speed;s.life-=s.decay;if(s.life<=0)shooters.splice(i,1);
+    }
+    requestAnimationFrame(draw);
+  };draw();
+})();
+
+/* ══ PETALS ══ */
+(()=>{
+  const cv=document.getElementById('petals-canvas'),cx=cv.getContext('2d');
+  let W,H;const resize=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};resize();addEventListener('resize',resize);
+  const petals=[];
+  const colors=['rgba(255,182,215,.55)','rgba(255,160,195,.45)','rgba(252,210,225,.5)','rgba(255,200,230,.4)'];
+  const spawnP=()=>{if(petals.length>=12)return;petals.push({x:Math.random()*W,y:-14,size:4+Math.random()*5,speed:.5+Math.random()*.7,drift:(Math.random()-.5)*.4,rotation:Math.random()*Math.PI*2,rotSpeed:(Math.random()-.5)*.025,color:colors[Math.floor(Math.random()*colors.length)],wobble:Math.random()*Math.PI*2,wobbleSpeed:.015+Math.random()*.015})};
+  setInterval(spawnP,1800);
+  let frame=0;
+  const animP=()=>{
+    frame++;
+    if(frame%2===0){
+      cx.clearRect(0,0,W,H);
+      for(let i=petals.length-1;i>=0;i--){
+        const p=petals[i];p.y+=p.speed;p.x+=p.drift+Math.sin(p.wobble)*.5;p.wobble+=p.wobbleSpeed;p.rotation+=p.rotSpeed;
+        cx.save();cx.translate(p.x,p.y);cx.rotate(p.rotation);
+        cx.beginPath();cx.moveTo(0,-p.size);cx.bezierCurveTo(p.size,-p.size,p.size,p.size*.5,0,p.size);cx.bezierCurveTo(-p.size,p.size*.5,-p.size,-p.size,0,-p.size);
+        cx.fillStyle=p.color;cx.fill();cx.restore();
+        if(p.y>H+20)petals.splice(i,1);
+      }
+    }
+    requestAnimationFrame(animP);
+  };animP();
+})();
+
+/* ══ FLOATING HEARTS ══ */
+(()=>{
+  const c=document.getElementById('fhearts');
+  const syms=['💕','💗','🩷','💖','💝','🤍','💛','💙','🌸','✨'];
+  const spawn=()=>{
+    const h=document.createElement('span');h.className='fheart';h.textContent=syms[Math.floor(Math.random()*syms.length)];
+    h.style.left=Math.random()*100+'vw';const d=8+Math.random()*9;
+    h.style.animationDuration=d+'s';h.style.animationDelay=(Math.random()*3)+'s';h.style.fontSize=(.7+Math.random()*.9)+'rem';
+    c.appendChild(h);setTimeout(()=>h.remove(),(d+4)*1000);
+  };
+  setInterval(spawn,3500);for(let i=0;i<6;i++)setTimeout(spawn,i*300);
+})();
+
+/* ══ BG COLOR BY HOUR ══ */
+(()=>{
+  const palettes={
+    night:  {b1:'#07030f',b2:'#0d0320',tx:'rgba(255,200,220,.85)'},
+    dawn:   {b1:'#1a0820',b2:'#2d0f30',tx:'rgba(255,210,230,.85)'},
+    morning:{b1:'#0f0518',b2:'#1e0828',tx:'rgba(255,205,225,.85)'},
+    day:    {b1:'#0a0415',b2:'#160622',tx:'rgba(255,200,220,.85)'},
+    sunset: {b1:'#180614',b2:'#2a0c1e',tx:'rgba(255,215,225,.85)'},
+    evening:{b1:'#0e0318',b2:'#1a0620',tx:'rgba(255,205,222,.85)'},
+  };
+  const hour=new Date().getHours();
+  let pal;
+  if(hour>=0&&hour<5)pal=palettes.night;
+  else if(hour<8)pal=palettes.dawn;
+  else if(hour<12)pal=palettes.morning;
+  else if(hour<17)pal=palettes.day;
+  else if(hour<20)pal=palettes.sunset;
+  else pal=palettes.evening;
+  document.documentElement.style.setProperty('--bg1',pal.b1);
+  document.documentElement.style.setProperty('--bg2',pal.b2);
+  document.body.style.background=`linear-gradient(160deg,${pal.b1} 0%,${pal.b2} 100%)`;
+  const ticker=document.getElementById('phrase-ticker');
+  if(ticker)ticker.style.color=pal.tx;
+})();
+
+/* ══ SPINE RINGS ══ */
+(()=>{const s=document.getElementById('hardcover-spine');for(let i=0;i<14;i++){const r=document.createElement('div');r.className='ring';s.appendChild(r)}})();
+
+/* ══ WAVE VISUALIZER ══ */
+(()=>{
+  const cv=document.getElementById('wave-canvas'),cx2=cv.getContext('2d');
+  let animId,analyser,dataArr;
+  window.startWave=async()=>{
+    try{
+      const ctx=new(window.AudioContext||window.webkitAudioContext)();
+      const src=ctx.createMediaElementSource(document.getElementById('bg-audio'));
+      analyser=ctx.createAnalyser();analyser.fftSize=64;
+      src.connect(analyser);analyser.connect(ctx.destination);
+      dataArr=new Uint8Array(analyser.frequencyBinCount);
+      cv.classList.add('active');
+      const draw=()=>{
+        animId=requestAnimationFrame(draw);
+        analyser.getByteFrequencyData(dataArr);
+        cx2.clearRect(0,0,54,22);
+        const bars=8,bw=5,gap=1.5;
+        for(let i=0;i<bars;i++){
+          const v=dataArr[Math.floor(i*dataArr.length/bars)]/255;
+          const bh=Math.max(3,v*20);
+          const g2=cx2.createLinearGradient(0,22,0,22-bh);
+          g2.addColorStop(0,'rgba(214,58,110,.9)');g2.addColorStop(1,'rgba(252,180,210,.7)');
+          cx2.fillStyle=g2;cx2.fillRect(i*(bw+gap),22-bh,bw,bh);
+        }
+      };draw();
+    }catch(e){cv.classList.remove('active')}
+  };
+})();
+
+/* ══ MUSIC ══ */
+const audio=document.getElementById('bg-audio'),mBtn=document.getElementById('music-btn');
+let waveStarted=false;
+mBtn.addEventListener('click',()=>{
+  if(audio.paused){
+    audio.play().catch(()=>{});mBtn.textContent='🎵';mBtn.classList.add('playing');
+    if(!waveStarted){waveStarted=true;window.startWave&&window.startWave()}
+  }else{audio.pause();mBtn.textContent='🔇';mBtn.classList.remove('playing')}
+});
+audio.addEventListener('play',()=>{mBtn.classList.add('playing');mBtn.textContent='🎵'});
+audio.addEventListener('pause',()=>{mBtn.classList.remove('playing');mBtn.textContent='🔇'});
+
+/* ══ PHRASE OF DAY ══ */
+const phrases=['🩷 "Eres la razón por la que creo en el amor"','💚 "Cada día que pasa te amo más, mi niña"','💙 "Contigo todo es más bonito"','🌸 "Eres mi lugar favorito en el mundo"','✨ "Mi corazón te eligió a ti"','🩷 "Gracias por existir y por quererme"','💝 "Eres exactamente lo que siempre quise"','🌺 "Nuestro amor es mi historia favorita"','💫 "Tú me haces querer ser mejor cada día"','💕 "Solo contigo, solo a ti, solo tú"'];
+const ticker=document.getElementById('phrase-ticker');
+let phraseIdx=Math.floor(Date.now()/86400000)%phrases.length;
+ticker.textContent='Frase del día: '+phrases[phraseIdx];
+setInterval(()=>{phraseIdx=(phraseIdx+1)%phrases.length;ticker.style.opacity=0;setTimeout(()=>{ticker.textContent='Frase del día: '+phrases[phraseIdx];ticker.style.opacity=1},900)},12000);
+
+/* ══ INTRO MODAL ══ */
+document.getElementById('start-btn').addEventListener('click',()=>{
+  const ov=document.getElementById('modal-overlay');
+  ov.classList.add('fade-out');setTimeout(()=>ov.style.display='none',1200);
+  audio.play().catch(()=>{});
+  if(!waveStarted){waveStarted=true;window.startWave&&window.startWave()}
+  updateCounter();
+  // animate promises
+  setTimeout(animatePromises,600);
+});
+
+/* ══ PROMISE ANIMATION ══ */
+function animatePromises(){
+  document.querySelectorAll('.promise-item').forEach((el,i)=>{
+    setTimeout(()=>el.classList.add('visible'),i*220);
+  });
+}
+// also animate when page 2 becomes active
+const origShow=window.showPage;
+
+/* ══ PAGE NAVIGATION ══ */
+let pages=[{id:'page-0',type:'single'},{id:'page-1',type:'spread'},{id:'page-2',type:'spread'},{id:'page-3',type:'spread'},{id:'page-4',type:'spread'}];
+let cur=0,isAnimating=false;
+function getEl(id){return document.getElementById(id)}
+
+function showPage(idx){
+  if(isAnimating||idx===cur&&idx!==0)return;
+  const dir=idx>cur?1:-1;isAnimating=true;
+  const oldEl=getEl(pages[cur].id);
+  cur=Math.max(0,Math.min(idx,pages.length-1));
+  const newEl=getEl(pages[cur].id);
+  oldEl.classList.add(dir>0?'flip-left':'flip-right');
+  setTimeout(()=>{
+    oldEl.classList.remove('active','flip-left','flip-right');
+    newEl.classList.add('active');
+    isAnimating=false;
+    // trigger promise animation when landing on page 2
+    if(pages[cur].id==='page-2')animatePromises();
+  },350);
+  updateNav();updateCounter();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function navigate(dir){if(!isAnimating)showPage(cur+dir)}
+function updateNav(){getEl('btn-prev').classList.toggle('ghost',cur===0);getEl('btn-next').classList.toggle('ghost',cur===pages.length-1)}
+function updateCounter(){getEl('page-counter').textContent=`Página ${cur+1} de ${pages.length}`}
+updateCounter();updateNav();
+
+let touchStartX=0;
+document.getElementById('pages-area').addEventListener('touchstart',e=>{touchStartX=e.touches[0].clientX},{passive:true});
+document.getElementById('pages-area').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchStartX;if(Math.abs(dx)>50)navigate(dx<0?1:-1)},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')navigate(1);if(e.key==='ArrowLeft')navigate(-1)});
+
+/* ══ PERSISTENT STORAGE ══ */
+const DB={
+  async get(key){try{if(window.storage){const r=await window.storage.get(key,true);return r?JSON.parse(r.value):null}}catch(e){}try{const v=localStorage.getItem(key);return v?JSON.parse(v):null}catch(e){return null}},
+  async set(key,val){const str=JSON.stringify(val);try{if(window.storage){await window.storage.set(key,str,true);return}}catch(e){}try{localStorage.setItem(key,str)}catch(e){}},
+};
+
+/* ══ ADD PAGE ══ */
+let newPageImg=null;
+function openAddModal(){newPageImg=null;getEl('new-title').value='';getEl('new-body').value='';getEl('img-preview-wrap').innerHTML='<div class="img-upload-btn" onclick="document.getElementById(\'img-file-input\').click()">📷</div>';getEl('add-modal').classList.add('open')}
+function closeAddModal(){getEl('add-modal').classList.remove('open')}
+
+getEl('img-file-input').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{newPageImg=ev.target.result;getEl('img-preview-wrap').innerHTML=`<img class="img-preview" src="${newPageImg}" alt="preview"><div class="img-upload-btn" onclick="document.getElementById('img-file-input').click()">🔄</div>`};
+  reader.readAsDataURL(file);
+});
+
+const washis=['washi-pink','washi-blue','washi-green','washi-gold'];
+let extraCount=0;
+
+function buildPageHTML(data){
+  const{id,title,body,img,pgNum}=data;
+  const imgHTML=img?`<div class="photo-frame" style="max-width:220px;margin-top:16px"><img src="${img}" alt="foto"></div>`:'';
+  const w=washis[pgNum%washis.length];
+  const spread=document.createElement('div');spread.className='p-spread';spread.id=id;
+  spread.innerHTML=`
+    <div class="pg-left">
+      <span class="sticker" style="top:10px;left:14px">🌸</span>
+      <div class="washi-tape ${w}" style="top:14px;left:-5px;width:105px;transform:rotate(-2deg)"></div>
+      <div class="stamp" style="top:14px;right:16px;transform:rotate(5deg)">con amor 🩷</div>
+      <div class="page-chapter">${escH(title||'Mi mensaje')}</div>
+      <div class="page-text"><p>${escH(body||'').replace(/\n/g,'</p><p>')}</p></div>
+      ${imgHTML}
+      <div class="page-number left">Pág. ${pgNum}</div>
+    </div>
+    <div class="pg-divider"></div>
+    <div class="pg-right" style="display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center">
+      <span class="sticker" style="top:14px;right:14px;font-size:1.5rem;animation-delay:.4s">💗</span>
+      <div style="font-size:2.8rem;animation:heartbeat 2s infinite;margin-bottom:14px">🩷</div>
+      <div style="font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--rose);line-height:1.5">Para Fernanda,<br>con todo mi amor</div>
+      <div style="margin-top:16px;font-size:1rem;color:rgba(214,58,110,.3);letter-spacing:.3em">✦ ✦ ✦</div>
+      <div class="page-number right">Pág. ${pgNum+1}</div>
+    </div>`;
+  return spread;
+}
+
+async function savePage(){
+  const title=getEl('new-title').value.trim(),body=getEl('new-body').value.trim();
+  if(!title&&!body){showToast('Escribe un título o mensaje 🩷');return}
+  extraCount++;
+  const pageId='extra-page-'+extraCount,pgNum=pages.length*2+1;
+  const data={id:pageId,title,body,img:newPageImg||null,pgNum,date:new Date().toISOString()};
+  let saved=await DB.get('fernanda-pages')||[];saved.push(data);await DB.set('fernanda-pages',saved);
+  const spread=buildPageHTML(data);getEl('extra-pages-container').appendChild(spread);
+  pages.push({id:pageId,type:'spread'});
+  closeAddModal();showToast('¡Hoja guardada para siempre! 🩷');
+  setTimeout(()=>showPage(pages.length-1),350);
+}
+
+async function loadSavedPages(){
+  const saved=await DB.get('fernanda-pages')||[];
+  saved.forEach(data=>{extraCount++;const spread=buildPageHTML(data);getEl('extra-pages-container').appendChild(spread);pages.push({id:data.id,type:'spread'})});
+  updateNav();updateCounter();
+}
+
+function escH(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ══ NOTES ══ */
+let notes=[];
+async function initNotes(){notes=await DB.get('fernanda-notes')||[]}
+document.getElementById('notes-btn').addEventListener('click',()=>{renderNotes();getEl('notes-modal').classList.add('open')});
+function closeNotesModal(){getEl('notes-modal').classList.remove('open')}
+function renderNotes(){
+  const list=getEl('notes-list');
+  if(!notes.length){list.innerHTML='<div class="note-empty">Aún no hay notas… escribe la primera 🌸</div>';return}
+  list.innerHTML=notes.map((n,i)=>`<div class="note-item"><span class="note-date">${n.date}</span>${escH(n.text)}<button class="note-delete" onclick="deleteNote(${i})">🗑️</button></div>`).join('');
+}
+async function saveNote(){
+  const text=getEl('note-input').value.trim();if(!text){showToast('Escribe algo bonito primero 🌸');return}
+  notes.unshift({text,date:new Date().toLocaleDateString('es',{weekday:'long',year:'numeric',month:'long',day:'numeric'})});
+  await DB.set('fernanda-notes',notes);getEl('note-input').value='';renderNotes();showToast('¡Nota guardada! 💛');
+}
+async function deleteNote(i){notes.splice(i,1);await DB.set('fernanda-notes',notes);renderNotes()}
+
+/* ══ INIT ══ */
+async function initData(){await initNotes();await loadSavedPages()}
+initData();
+
+/* ══ TOAST ══ */
+function showToast(msg){const t=getEl('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
+</script>
+</body>
+</html>
